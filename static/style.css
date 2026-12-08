@@ -1,0 +1,201 @@
+
+/* Configurações gerais da página. */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f3f5f5;
+    color: #253331;
+}
+
+/* Cabeçalho do JurisMonitor. */
+header {
+    background-color: #214b43;
+    color: white;
+    padding: 25px 40px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+header p {
+    margin: 8px 0 0;
+    color: #d5e5df;
+}
+
+/* Área principal do sistema. */
+main {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.painel {
+    background-color: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border: 1px solid #dce3e0;
+    border-radius: 8px;
+}
+
+h2 {
+    color: #214b43;
+    margin-top: 0;
+}
+
+/* Campos do formulário. */
+label {
+    display: block;
+    margin: 15px 0 6px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #c8d1ce;
+    border-radius: 5px;
+    font-size: 14px;
+    background-color: white;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid #68998c;
+}
+
+.campos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+/* Botões do cadastro. */
+.botoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+button {
+    background-color: #214b43;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background-color: #32665b;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.secundario {
+    background-color: #e5eae8;
+    color: #214b43;
+}
+
+.secundario:hover {
+    background-color: #d4dfda;
+}
+
+/* Tabela de processos cadastrados. */
+.tabela {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th {
+    background-color: #214b43;
+    color: white;
+    text-align: left;
+    padding: 12px;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #dce3e0;
+}
+
+tbody tr:nth-child(even) {
+    background-color: #f3f5f5;
+}
+
+/* Mensagens apresentadas ao usuário. */
+.sucesso {
+    color: #237747;
+}
+
+.erro {
+    color: #b32626;
+}
+
+footer {
+    text-align: center;
+    color: #697773;
+    font-size: 13px;
+    padding: 20px;
+}
+
+/* Ajusta os campos em telas menores. */
+@media (max-width: 600px) {
+    .campos {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Rodapé com identificação e autoria do projeto. */
+.rodape {
+    text-align: center;
+    padding: 25px;
+    color: #697773;
+    font-size: 13px;
+}
+
+.rodape p {
+    margin: 6px 0;
+}
+
+.rodape-titulo {
+    color: #214b43;
+    font-weight: bold;
+}
+
+/* Links para os perfis profissionais. */
+.rodape-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.rodape-links a {
+    color: #214b43;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.rodape-links a:hover {
+    text-decoration: underline;
+}

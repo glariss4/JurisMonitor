@@ -1,0 +1,6 @@
+header nav { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 18px; }
+header nav a { color: white; font-size: 14px; }
+.aviso { padding: 12px; background: #e8efeb; border-left: 4px solid #214b43; }
+#monitoramento, #consulta, #execucoes { scroll-margin-top: 15px; }
+.tabela button { padding: 8px 12px; }
+.tabela td { vertical-align: top; }

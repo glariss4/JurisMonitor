@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>JurisMonitor</title>
+
+    <!-- Arquivo responsável pela aparência do sistema. -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>JurisMonitor</h1>
+        <p>Plataforma de Monitoramento Processual</p>
+        <nav style="margin-top: 16px;">
+    <a href="/consultas" style="color: white;">
+        Consulta de Processos e Histórico
+    </a>
+</nav>
+    </header>
+
+    <main>
+
+        <!-- JM01 - Cadastro de Processos -->
+        <section class="painel">
+
+            <h2>Cadastro de Processos</h2>
+            <p>Informe os processos que deseja acompanhar.</p>
+
+            <form id="formCadastro">
+
+                <label for="numero_cnj">Número do processo</label>
+                <input
+                    id="numero_cnj"
+                    type="text"
+                    maxlength="25"
+                    placeholder="0000000-00.0000.0.00.0000"
+                    required
+                >
+
+                <div class="campos">
+
+                    <div>
+                        <label for="tribunal">Tribunal</label>
+                        <select id="tribunal">
+                            <option value="TJSC">TJSC - Santa Catarina</option>
+                            <option value="TJPR">TJPR - Paraná</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="instancia">Instância</label>
+                        <select id="instancia">
+                            <option value="1">1ª instância</option>
+                            <option value="2">2ª instância</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="prioridade">Prioridade</label>
+                        <select id="prioridade">
+                            <option value="ALTA">Alta</option>
+                            <option value="NORMAL" selected>Normal</option>
+                            <option value="BAIXA">Baixa</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="ativo">Acompanhar processo?</label>
+                        <select id="ativo">
+                            <option value="true">Sim</option>
+                            <option value="false">Não</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="botoes">
+                    <button type="reset" class="secundario">
+                        Limpar
+                    </button>
+
+                    <button type="submit" id="btnSalvar">
+                        Salvar processo
+                    </button>
+                </div>
+
+            </form>
+
+            <!-- Exibe mensagens de sucesso ou erro. -->
+            <p id="mensagem" role="status"></p>
+
+        </section>
+
+        <!-- Listagem dos processos armazenados no banco. -->
+        <section class="painel">
+
+            <h2>Processos cadastrados</h2>
+
+            <div class="tabela">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Número do processo</th>
+                            <th>Tribunal</th>
+                            <th>Instância</th>
+                            <th>Prioridade</th>
+                            <th>Acompanhamento</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="listaProcessos"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+
+<!-- Identificação do sistema e autoria do projeto. -->
+<footer class="rodape">
+
+    <p class="rodape-titulo">
+        JurisMonitor 
+    </p>
+
+    <p>Desenvolvido por glariss4</p>
+
+    <div class="rodape-links">
+
+        <a href="https://github.com/glariss4"
+           target="_blank"
+           rel="noopener noreferrer">
+            GitHub
+        </a>
+
+        <span>|</span>
+
+        <a href="https://www.linkedin.com/in/glariss4/"
+           target="_blank"
+           rel="noopener noreferrer">
+            LinkedIn
+        </a>
+
+    </div>
+
+</footer>
+
+
+    <script src="/static/cadastro.js"></script>
+
+</body>
+
+</html>

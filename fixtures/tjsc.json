@@ -1,0 +1,6 @@
+{
+  "processos": [
+    {"numero":"00000013420268240000","grau":1,"classe":"Execução de título extrajudicial","vara":"1ª Vara Cível (fictícia)","situacao":"Em andamento","eventos":[{"id":"SC-1","data":"2026-12-01","texto":"Intimação expedida"}]},
+    {"numero":"00000013420268240000","grau":2,"classe":"Recurso (fictício)","vara":"Câmara Cível (fictícia)","situacao":"Em andamento","eventos":[{"id":"SC-2","data":"2026-12-02","texto":"Recurso recebido"}]}
+  ]
+}

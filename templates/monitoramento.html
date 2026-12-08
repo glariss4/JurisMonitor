@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JurisMonitor - Monitoramento</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/monitoramento.css">
+</head>
+<body>
+<header><h1>JurisMonitor</h1><p>Plataforma de Monitoramento Processual</p>
+    <nav><a href="/">Cadastro de processos</a> <a href="#consulta">Consulta de processos</a> <a href="#execucoes">Histórico das consultas</a></nav>
+</header>
+<main>
+    <p class="aviso">Modo demonstração — informações fictícias. Nenhuma consulta real aos tribunais. Horários de coleta em UTC.</p>
+    <!-- JM04: consulta e detalhamento dos processos. -->
+    <section class="painel" id="consulta">
+        <h2>Consulta de processos</h2>
+        <form id="filtros">
+            <div class="campos">
+                <div><label for="numero">Número do processo</label><input id="numero" name="numero" placeholder="Informe o número"></div>
+                <div><label for="tribunal">Tribunal</label><select name="tribunal" id="tribunal"><option value="">Todos</option><option>TJSC</option><option>TJPR</option></select></div>
+                <div><label for="prioridade">Prioridade</label><select name="prioridade" id="prioridade"><option value="">Todas</option><option value="ALTA">Alta</option><option value="NORMAL">Normal</option><option value="BAIXA">Baixa</option></select></div>
+                <div><label for="atualizacao">Atualização</label><select name="atualizacao" id="atualizacao"><option value="">Todas</option><option>Atualizado</option><option>Desatualizado</option><option>Aguardando consulta</option><option>Inativo</option></select></div>
+            </div>
+            <div class="botoes"><button type="submit">Consultar</button></div>
+        </form>
+        <p id="erroProcessos" class="erro" role="status"></p>
+        <div class="tabela"><table><thead><tr><th>Processo</th><th>Tribunal</th><th>Instância</th><th>Última movimentação</th><th>Última consulta válida</th><th>Atualização</th><th>Última tentativa</th><th>Ações</th></tr></thead><tbody id="processos"></tbody></table></div>
+    </section>
+    <section class="painel" id="detalheProcesso" hidden>
+        <h2>Detalhes do processo</h2><p id="identificacao"></p><p id="dadosProcesso"></p>
+        <h3>Movimentações</h3><div class="tabela"><table><thead><tr><th>Data</th><th>Descrição</th><th>Relevância</th><th>Identificada em</th><th>Origem</th></tr></thead><tbody id="movimentos"></tbody></table></div>
+        <h3>Histórico de alterações</h3><div class="tabela"><table><thead><tr><th>Campo</th><th>Antes</th><th>Depois</th><th>Identificada em</th><th>Origem</th></tr></thead><tbody id="alteracoes"></tbody></table></div>
+    </section>
+    <!-- JM05: acompanhamento das execuções e falhas. -->
+    <section class="painel" id="execucoes">
+        <h2>Histórico das consultas</h2>
+        <form id="filtroExecucoes"><label for="tribunalExecucao">Tribunal</label><select name="tribunal" id="tribunalExecucao"><option value="">Todos</option><option>TJSC</option><option>TJPR</option></select><div class="botoes"><button>Atualizar histórico</button></div></form>
+        <p id="erroExecucoes" class="erro" role="status"></p>
+        <div class="tabela"><table><thead><tr><th>Código</th><th>Tribunal</th><th>Início</th><th>Fim</th><th>Sucessos</th><th>Falhas</th><th>Novidades</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="listaExecucoes"></tbody></table></div>
+    </section>
+    <section class="painel" id="detalheExecucao" hidden>
+        <h2 id="tituloExecucao">Detalhes da execução</h2>
+        <div class="tabela"><table><thead><tr><th>Processo</th><th>Instância</th><th>Origem</th><th>Data da consulta</th><th>Resultado</th><th>Erro</th></tr></thead><tbody id="coletas"></tbody></table></div>
+        <h3>Problemas encontrados</h3><div class="tabela"><table><thead><tr><th>Consulta</th><th>Motivo</th><th>Registrado em</th></tr></thead><tbody id="inconsistencias"></tbody></table></div>
+    </section>
+</main>
+
+<!-- Identificação do sistema e autoria do projeto. -->
+<footer class="rodape">
+
+    <p class="rodape-titulo">
+        JurisMonitor 
+    </p>
+
+    <p>Desenvolvido por glariss4</p>
+
+    <div class="rodape-links">
+
+        <a href="https://github.com/glariss4"
+           target="_blank"
+           rel="noopener noreferrer">
+            GitHub
+        </a>
+
+        <span>|</span>
+
+        <a href="https://www.linkedin.com/in/glariss4/"
+           target="_blank"
+           rel="noopener noreferrer">
+            LinkedIn
+        </a>
+
+    </div>
+
+</footer>
+
+<script src="/static/monitoramento.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Ambiente Python e arquivos temporários
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
+
+# Configurações locais e credenciais
+.env
+.env.*
+!.env.example
+
+# Dados locais e backups (não publicar processos reais)
+data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.log
+*.zip

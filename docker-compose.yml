@@ -1,0 +1,38 @@
+name: jurismonitor
+
+# O mesmo código é utilizado pela interface e pela automação.
+x-base: &base
+  build: .
+  image: jurismonitor:local
+  environment:
+    JURIS_MODO: DEMO
+    JURIS_DB_PATH: /app/data/jurismonitor.db
+  volumes:
+    - dados:/app/data
+  init: true
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *base
+    # A interface fica acessível somente no computador local.
+    ports:
+      - "127.0.0.1:${JURIS_PORTA:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  worker:
+    <<: *base
+    command: ["python", "-m", "app.worker", "--continuo"]
+    # A demonstração lê arquivos locais e não precisa de rede.
+    network_mode: none
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  dados:
