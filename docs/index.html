@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JurisMonitor - Monitoramento</title>
+    <style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f3f5f4;color:#25312e;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}header{background:#214b43;color:white;padding:25px max(24px,calc((100% - 1240px)/2));}header h1{font-size:30px;line-height:1.15;margin:0}header p{margin:6px 0 0;color:#e1eee8}main{max-width:1240px;margin:24px auto;padding:0 20px}.painel{background:white;border:1px solid #dce3df;border-radius:9px;padding:22px;margin:18px 0;box-shadow:0 2px 7px #192d2310}h2{font-size:21px;margin:0 0 16px}h3{font-size:16px;margin:24px 0 10px}.campos{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:14px}label{display:block;font-weight:600;margin:0 0 5px}input,select{width:100%;min-height:39px;border:1px solid #bfcac4;border-radius:5px;background:white;color:#25312e;padding:8px 10px;font:inherit}button{background:#214b43;border:1px solid #214b43;color:white;border-radius:5px;padding:10px 17px;font:inherit;cursor:pointer}button:hover{background:#32685b}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b68b35;outline-offset:2px}.botoes{margin:12px 0}.tabela{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:730px;text-align:left;font-size:13px}th{background:#e9eeeb;font-weight:650}th,td{padding:11px 10px;border-bottom:1px solid #e2e7e4}tr:last-child td{border-bottom:0}.erro{color:#a62929}.erro:empty{display:none}#filtroExecucoes select{max-width:280px}footer{text-align:center;color:#586b63;padding:22px}footer a{color:#214b43}.intro{background:#fff;border:1px solid #dce3df;padding:16px 20px;border-radius:8px}.intro p{margin:3px 0 0}.intro a{color:#214b43}p.aviso{line-height:1.6} @media(max-width:720px){.campos{grid-template-columns:1fr 1fr}.campos>div:first-child{grid-column:1/-1}.painel{padding:14px}main{padding:0 12px}header{padding:20px}}
+header nav { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 18px; }
+header nav a { color: white; font-size: 14px; }
+.aviso { padding: 12px; background: #e8efeb; border-left: 4px solid #214b43; }
+#monitoramento, #consulta, #execucoes { scroll-margin-top: 15px; }
+.tabela button { padding: 8px 12px; }
+.tabela td { vertical-align: top; }
+</style>
+</head>
+<body>
+<header><h1>JurisMonitor</h1><p>Plataforma de Monitoramento Processual</p>
+    <nav><a href="#consulta">Consulta de processos</a> <a href="#execucoes">Histórico das consultas</a> <a href="https://github.com/glariss4/JurisMonitor">Código e instalação</a></nav>
+</header>
+<main>
+    <div class="intro"><strong>Demonstração interativa online</strong><p>Experimente os filtros, abra os detalhes de um processo e consulte o histórico de execuções. Para cadastrar processos e executar a rotina automática, utilize a versão completa disponível no <a href="https://github.com/glariss4/JurisMonitor">repositório</a>.</p></div>
+    <p class="aviso"><strong>Dados fictícios:</strong> esta página utiliza exemplos fixos no navegador. Não consulta tribunais, não executa a automação e não grava informações em banco de dados. Horários ilustrativos no horário de Brasília.</p>
+    <!-- JM04: consulta e detalhamento dos processos. -->
+    <section class="painel" id="consulta">
+        <h2>Consulta de processos</h2>
+        <form id="filtros">
+            <div class="campos">
+                <div><label for="numero">Número do processo</label><input id="numero" name="numero" placeholder="Informe o número"></div>
+                <div><label for="tribunal">Tribunal</label><select name="tribunal" id="tribunal"><option value="">Todos</option><option>TJSC</option><option>TJPR</option></select></div>
+                <div><label for="prioridade">Prioridade</label><select name="prioridade" id="prioridade"><option value="">Todas</option><option value="ALTA">Alta</option><option value="NORMAL">Normal</option><option value="BAIXA">Baixa</option></select></div>
+                <div><label for="atualizacao">Atualização</label><select name="atualizacao" id="atualizacao"><option value="">Todas</option><option>Atualizado</option><option>Desatualizado</option><option>Aguardando consulta</option><option>Inativo</option></select></div>
+            </div>
+            <div class="botoes"><button type="submit">Consultar</button></div>
+        </form>
+        <p id="erroProcessos" class="erro" role="status"></p>
+        <div class="tabela"><table><thead><tr><th>Processo</th><th>Tribunal</th><th>Instância</th><th>Última movimentação</th><th>Última consulta válida</th><th>Atualização</th><th>Última tentativa</th><th>Ações</th></tr></thead><tbody id="processos"></tbody></table></div>
+    </section>
+    <section class="painel" id="detalheProcesso" hidden>
+        <h2>Detalhes do processo</h2><p id="identificacao"></p><p id="dadosProcesso"></p>
+        <h3>Movimentações</h3><div class="tabela"><table><thead><tr><th>Data</th><th>Descrição</th><th>Relevância</th><th>Identificada em</th><th>Origem</th></tr></thead><tbody id="movimentos"></tbody></table></div>
+        <h3>Histórico de alterações</h3><div class="tabela"><table><thead><tr><th>Campo</th><th>Antes</th><th>Depois</th><th>Identificada em</th><th>Origem</th></tr></thead><tbody id="alteracoes"></tbody></table></div>
+    </section>
+    <!-- JM05: acompanhamento das execuções e falhas. -->
+    <section class="painel" id="execucoes">
+        <h2>Histórico das consultas</h2>
+        <form id="filtroExecucoes"><label for="tribunalExecucao">Tribunal</label><select name="tribunal" id="tribunalExecucao"><option value="">Todos</option><option>TJSC</option><option>TJPR</option></select><div class="botoes"><button>Atualizar histórico</button></div></form>
+        <p id="erroExecucoes" class="erro" role="status"></p>
+        <div class="tabela"><table><thead><tr><th>Código</th><th>Tribunal</th><th>Início</th><th>Fim</th><th>Sucessos</th><th>Falhas</th><th>Novidades</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="listaExecucoes"></tbody></table></div>
+    </section>
+    <section class="painel" id="detalheExecucao" hidden>
+        <h2 id="tituloExecucao">Detalhes da execução</h2>
+        <div class="tabela"><table><thead><tr><th>Processo</th><th>Instância</th><th>Origem</th><th>Data da consulta</th><th>Resultado</th><th>Erro</th></tr></thead><tbody id="coletas"></tbody></table></div>
+        <h3>Problemas encontrados</h3><div class="tabela"><table><thead><tr><th>Consulta</th><th>Motivo</th><th>Registrado em</th></tr></thead><tbody id="inconsistencias"></tbody></table></div>
+    </section>
+</main>
+<footer>JurisMonitor | Demonstração online | Desenvolvido por <a href="https://github.com/glariss4">glariss4</a> · <a href="https://www.linkedin.com/in/glariss4/">LinkedIn</a></footer>
+<script>
+// JM04 e JM05: consulta os dados já armazenados, sem acessar os tribunais.
+const el = id => document.getElementById(id);
+const rotulos = {CONCLUIDA:'Concluída', PARCIAL:'Parcial', ERRO:'Falha', EM_EXECUCAO:'Em execução', SUCESSO:'Sucesso', PENDENTE:'Pendente', ALTA:'Alta', NORMAL:'Normal', BAIXA:'Baixa'};
+const rotulo = valor => rotulos[valor] || valor || '—';
+const cnj = numero => numero.replace(/^(\d{7})(\d{2})(\d{4})(\d)(\d{2})(\d{4})$/, '$1-$2.$3.$4.$5.$6');
+
+
+// Horários de execução são gravados em UTC e exibidos no horário de Brasília.
+const formatoBrasilia = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit',
+    year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+});
+
+function horarioBrasilia(valor) {
+    if (!valor) return '—';
+    // O SQLite grava horários sem indicar o fuso; neste sistema são UTC.
+    const iso = valor.replace(' ', 'T');
+    const data = new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(iso) ? iso : iso + 'Z');
+    if (Number.isNaN(data.getTime())) return valor;
+    const partes = Object.fromEntries(formatoBrasilia.formatToParts(data).map(p => [p.type, p.value]));
+    return `${partes.day}/${partes.month}/${partes.year} ${partes.hour}:${partes.minute}:${partes.second}`;
+}
+
+function horarioEvento(valor, origem) {
+    if (!valor) return '—';
+    // O EPROC manual mantém a hora exibida pelo tribunal. DataJud usa UTC.
+    if ((origem || '').startsWith('DATAJUD:')) return horarioBrasilia(valor);
+    const partes = valor.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}:\d{2}))?$/);
+    if (!partes) return valor;
+    return `${partes[3]}/${partes[2]}/${partes[1]}${partes[4] ? ' ' + partes[4] : ''}`;
+}
+
+// Dados fictícios fixos, apenas para demonstração pública.
+const demo = {"processos": [{"id": 3, "numero_cnj": "00000015620268160000", "tribunal": "TJPR", "instancia": 1, "prioridade": "NORMAL", "classe": "Ação de cobrança", "vara": "Vara Cível (fictícia)", "situacao": "Em andamento", "ultima_movimentacao": "Acordo homologado", "ultima_consulta_sucesso": "2026-12-06 20:00:00", "atualizacao": "Desatualizado", "ultimo_resultado": "ERRO"}, {"id": 2, "numero_cnj": "00000013420268240000", "tribunal": "TJSC", "instancia": 2, "prioridade": "BAIXA", "classe": "Recurso (fictício)", "vara": "Câmara Cível (fictícia)", "situacao": "Em andamento", "ultima_movimentacao": "Recurso recebido", "ultima_consulta_sucesso": "2026-12-07 22:00:00", "atualizacao": "Atualizado", "ultimo_resultado": "SUCESSO"}, {"id": 1, "numero_cnj": "00000013420268240000", "tribunal": "TJSC", "instancia": 1, "prioridade": "ALTA", "classe": "Execução de título extrajudicial", "vara": "1ª Vara Cível (fictícia)", "situacao": "Em andamento", "ultima_movimentacao": "Intimação expedida", "ultima_consulta_sucesso": "2026-12-07 22:00:00", "atualizacao": "Atualizado", "ultimo_resultado": "SUCESSO"}], "detalhes": {"1": {"processo": {"id": 1, "numero_cnj": "00000013420268240000", "tribunal": "TJSC", "instancia": 1, "prioridade": "ALTA", "classe": "Execução de título extrajudicial", "vara": "1ª Vara Cível (fictícia)", "situacao": "Em andamento", "ultima_movimentacao": "Intimação expedida", "ultima_consulta_sucesso": "2026-12-07 22:00:00", "atualizacao": "Atualizado", "ultimo_resultado": "SUCESSO"}, "movimentacoes": [{"data_evento": "2026-12-01", "descricao": "Intimação expedida", "relevancia": "ALTA", "identificado_em": "2026-12-07 22:00:00", "origem": "DEMO:TJSC"}], "alteracoes": []}, "2": {"processo": {"id": 2, "numero_cnj": "00000013420268240000", "tribunal": "TJSC", "instancia": 2, "prioridade": "BAIXA", "classe": "Recurso (fictício)", "vara": "Câmara Cível (fictícia)", "situacao": "Em andamento", "ultima_movimentacao": "Recurso recebido", "ultima_consulta_sucesso": "2026-12-07 22:00:00", "atualizacao": "Atualizado", "ultimo_resultado": "SUCESSO"}, "movimentacoes": [{"data_evento": "2026-12-02", "descricao": "Recurso recebido", "relevancia": "NORMAL", "identificado_em": "2026-12-07 22:00:00", "origem": "DEMO:TJSC"}], "alteracoes": []}, "3": {"processo": {"id": 3, "numero_cnj": "00000015620268160000", "tribunal": "TJPR", "instancia": 1, "prioridade": "NORMAL", "classe": "Ação de cobrança", "vara": "Vara Cível (fictícia)", "situacao": "Em andamento", "ultima_movimentacao": "Acordo homologado", "ultima_consulta_sucesso": "2026-12-06 20:00:00", "atualizacao": "Desatualizado", "ultimo_resultado": "ERRO"}, "movimentacoes": [{"data_evento": "2026-12-03", "descricao": "Acordo homologado", "relevancia": "ALTA", "identificado_em": "2026-12-06 20:00:00", "origem": "DEMO:TJPR"}], "alteracoes": []}}, "execucoes": [{"id": 4, "tribunal": "TJPR", "inicio": "2026-12-07 22:01:00", "fim": "2026-12-07 22:01:02", "sucessos": 0, "falhas": 1, "novidades": 0, "situacao": "ERRO"}, {"id": 3, "tribunal": "TJPR", "inicio": "2026-12-06 20:00:00", "fim": "2026-12-06 20:00:00", "sucessos": 1, "falhas": 0, "novidades": 1, "situacao": "CONCLUIDA"}, {"id": 2, "tribunal": "TJSC", "inicio": "2026-12-07 22:00:00", "fim": "2026-12-07 22:00:00", "sucessos": 1, "falhas": 0, "novidades": 1, "situacao": "CONCLUIDA"}, {"id": 1, "tribunal": "TJSC", "inicio": "2026-12-07 22:00:00", "fim": "2026-12-07 22:00:00", "sucessos": 1, "falhas": 0, "novidades": 1, "situacao": "CONCLUIDA"}], "detalhesExec": {"1": {"execucao": {"id": 1, "tribunal": "TJSC", "inicio": "2026-12-07 22:00:00", "fim": "2026-12-07 22:00:00", "sucessos": 1, "falhas": 0, "novidades": 1, "situacao": "CONCLUIDA"}, "coletas": [{"id": 1, "numero_cnj": "00000013420268240000", "instancia": 1, "origem": "DEMO:TJSC", "coletado_em": "2026-12-07 22:00:00", "resultado": "SUCESSO", "erro": null}], "inconsistencias": []}, "2": {"execucao": {"id": 2, "tribunal": "TJSC", "inicio": "2026-12-07 22:00:00", "fim": "2026-12-07 22:00:00", "sucessos": 1, "falhas": 0, "novidades": 1, "situacao": "CONCLUIDA"}, "coletas": [{"id": 2, "numero_cnj": "00000013420268240000", "instancia": 2, "origem": "DEMO:TJSC", "coletado_em": "2026-12-07 22:00:00", "resultado": "SUCESSO", "erro": null}], "inconsistencias": []}, "3": {"execucao": {"id": 3, "tribunal": "TJPR", "inicio": "2026-12-06 20:00:00", "fim": "2026-12-06 20:00:00", "sucessos": 1, "falhas": 0, "novidades": 1, "situacao": "CONCLUIDA"}, "coletas": [{"id": 3, "numero_cnj": "00000015620268160000", "instancia": 1, "origem": "DEMO:TJPR", "coletado_em": "2026-12-06 20:00:00", "resultado": "SUCESSO", "erro": null}], "inconsistencias": []}, "4": {"execucao": {"id": 4, "tribunal": "TJPR", "inicio": "2026-12-07 22:01:00", "fim": "2026-12-07 22:01:02", "sucessos": 0, "falhas": 1, "novidades": 0, "situacao": "ERRO"}, "coletas": [{"id": 4, "numero_cnj": "00000015620268160000", "instancia": 1, "origem": "DEMO:TJPR", "coletado_em": "2026-12-07 22:01:02", "resultado": "ERRO", "erro": "Indisponibilidade simulada da fonte"}], "inconsistencias": [{"coleta_id": 4, "motivo": "Indisponibilidade simulada da fonte", "registrado_em": "2026-12-07 22:01:02"}]}}};
+async function buscar(caminho) {
+    const [rota, query = ''] = caminho.split('?');
+    const f = new URLSearchParams(query);
+    if (rota === '/processos') {
+        const n = (f.get('numero') || '').replace(/[.\-\s]/g, '');
+        return demo.processos.filter(p => (!n || p.numero_cnj.includes(n)) && ['tribunal','prioridade','atualizacao'].every(k => !f.get(k) || p[k] === f.get(k)));
+    }
+    if (rota === '/execucoes') return demo.execucoes.filter(e => !f.get('tribunal') || e.tribunal === f.get('tribunal'));
+    const m = rota.match(/^\/(processos|execucoes)\/(\d+)$/);
+    if (m) { const r = (m[1] === 'processos' ? demo.detalhes : demo.detalhesExec)[m[2]]; if (r) return r; }
+    throw new Error('Informação não encontrada.');
+}
+
+
+// Monta a tabela usando textContent, para não interpretar os dados como HTML.
+function preencher(id, registros, colunas, acao) {
+    const corpo = el(id);
+    corpo.replaceChildren();
+    if (!registros.length) {
+        const celula = corpo.insertRow().insertCell();
+        celula.colSpan = colunas.length + (acao ? 1 : 0);
+        celula.textContent = 'Nenhum registro encontrado.';
+        return;
+    }
+    for (const registro of registros) {
+        const linha = corpo.insertRow();
+        for (const coluna of colunas) {
+            const valor = coluna(registro);
+            linha.insertCell().textContent = valor ?? '—';
+        }
+        if (acao) {
+            const botao = document.createElement('button');
+            botao.textContent = 'Detalhes';
+            botao.onclick = () => acao(registro.id);
+            linha.insertCell().appendChild(botao);
+        }
+    }
+}
+
+function filtros(id) {
+    const params = new URLSearchParams(new FormData(el(id)));
+    for (const [chave, valor] of [...params]) if (!valor.trim()) params.delete(chave);
+    return params;
+}
+
+async function listarProcessos() {
+    el('erroProcessos').textContent = '';
+    el('detalheProcesso').hidden = true;
+    try {
+        const dados = await buscar('/processos?' + filtros('filtros'));
+        preencher('processos', dados, [p=>cnj(p.numero_cnj),p=>p.tribunal,p=>p.instancia+'ª',p=>p.ultima_movimentacao,p=>horarioBrasilia(p.ultima_consulta_sucesso),p=>p.atualizacao,p=>rotulo(p.ultimo_resultado)], detalharProcesso);
+    } catch (erro) {
+        el('processos').replaceChildren();
+        el('erroProcessos').textContent = erro.message;
+    }
+}
+
+async function detalharProcesso(id) {
+    el('erroProcessos').textContent = '';
+    el('detalheProcesso').hidden = true;
+    try {
+        const dados = await buscar('/processos/' + id);
+        const p = dados.processo;
+        el('identificacao').textContent = `${cnj(p.numero_cnj)} | ${p.tribunal} | ${p.instancia}ª instância`;
+        el('dadosProcesso').textContent = `Classe: ${p.classe ?? 'Não informada'} | Unidade: ${p.vara ?? 'Não informada'} | Situação: ${p.situacao ?? 'Não informada'}`;
+        preencher('movimentos', dados.movimentacoes, [m=>horarioEvento(m.data_evento,m.origem),m=>m.descricao,m=>rotulo(m.relevancia),m=>horarioBrasilia(m.identificado_em),m=>m.origem]);
+        const campos = {classe:'Classe', vara:'Unidade judicial', situacao:'Situação'};
+        preencher('alteracoes', dados.alteracoes, [h=>campos[h.campo] || h.campo,h=>h.valor_anterior,h=>h.valor_novo,h=>horarioBrasilia(h.identificado_em),h=>h.origem]);
+        el('detalheProcesso').hidden = false;
+        el('detalheProcesso').scrollIntoView({block:'start'});
+    } catch (erro) { el('erroProcessos').textContent = erro.message; }
+}
+
+async function listarExecucoes() {
+    el('erroExecucoes').textContent = '';
+    el('detalheExecucao').hidden = true;
+    try {
+        const dados = await buscar('/execucoes?' + filtros('filtroExecucoes'));
+        preencher('listaExecucoes', dados, [e=>e.id,e=>e.tribunal,e=>horarioBrasilia(e.inicio),e=>horarioBrasilia(e.fim),e=>e.sucessos,e=>e.falhas,e=>e.novidades,e=>rotulo(e.situacao)], detalharExecucao);
+    } catch (erro) {
+        el('listaExecucoes').replaceChildren();
+        el('erroExecucoes').textContent = erro.message;
+    }
+}
+
+async function detalharExecucao(id) {
+    el('erroExecucoes').textContent = '';
+    el('detalheExecucao').hidden = true;
+    try {
+        const dados = await buscar('/execucoes/' + id);
+        el('tituloExecucao').textContent = `Detalhes da execução ${id} — ${dados.execucao.tribunal}`;
+        preencher('coletas', dados.coletas, [c=>cnj(c.numero_cnj),c=>c.instancia+'ª',c=>c.origem,c=>horarioBrasilia(c.coletado_em),c=>rotulo(c.resultado),c=>c.erro]);
+        preencher('inconsistencias', dados.inconsistencias, [i=>i.coleta_id,i=>i.motivo,i=>horarioBrasilia(i.registrado_em)]);
+        el('detalheExecucao').hidden = false;
+        el('detalheExecucao').scrollIntoView({block:'start'});
+    } catch (erro) { el('erroExecucoes').textContent = erro.message; }
+}
+
+el('filtros').addEventListener('submit', evento => { evento.preventDefault(); listarProcessos(); });
+el('filtroExecucoes').addEventListener('submit', evento => { evento.preventDefault(); listarExecucoes(); });
+listarProcessos();
+listarExecucoes();
+
+</script>
+</body>
+</html>
